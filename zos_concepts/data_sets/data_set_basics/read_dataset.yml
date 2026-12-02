@@ -1,0 +1,24 @@
+---
+- hosts: zos_host
+  collections:
+    - ibm.ibm_zos_core
+  gather_facts: false
+  environment: "{{ environment_vars }}"
+  vars:
+    ds: "{{ ds_name | default('IBMUSER.FETCH.DATASET') }}"
+    dest: "{{ dest_path | default('/tmp/data_set') }}"
+  tasks:
+    - name: Fetch data set to the controller
+      zos_fetch:
+        src: "{{ ds }}"           # PDS member: "HLQ.PDS(MEMBER)"
+        dest: "{{ dest }}"
+        flat: true
+        # encoding:               # only if the data isn't IBM-1047
+        #   from: IBM-037
+        #   to: ISO8859-1
+        # fail_on_missing: true
+      register: fetch_result
+
+    - name: Display data set content (read on the controller)
+      ansible.builtin.debug:
+        msg: "{{ lookup('ansible.builtin.file', dest).splitlines() }}"
